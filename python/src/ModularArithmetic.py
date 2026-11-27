@@ -146,76 +146,6 @@ class ModularArithmetic:
         return result
 
     @staticmethod
-    def modularInverse(value: int, modulus: int) -> int:
-        # Pada ElGamal, kunci publik memuat e1, e2, dan modulus prima p.
-        # Nilai e1 menjadi basis perpangkatan, sedangkan e2 = e1^d mod p, dengan d sebagai kunci privat.
-        # Pengirim memilih bilangan acak rahasia r, lalu menghitung C1 = e1^r mod p
-        # dan C2 = (e2^r x P) mod p, dengan P sebagai nilai pesan dalam interval 0 <= P < p.
-
-        # Untuk memperoleh P kembali, kita perlu melakukan kebalikan dari perkalian dengan e2^r.
-        # Penerima dapat menghitung e2^r mod p dari C1 menggunakan kunci privat d, karena:
-        # C1^d mod p
-        # -> = e1^(rd) mod p
-        # -> = (e1^d)^r mod p
-        # -> = e2^r mod p.
-
-        # Pada perkalian biasa, kebalikan dari mengalikan dengan 5 adalah membagi dengan 5,
-        # atau mengalikan dengan 1/5. Angka 1/5 disebut invers perkalian dari 5 karena 5 x (1/5) = 1.
-
-        # Dalam modulo, pasangan pengali yang dicari adalah bilangan bulat yang membuat perkaliannya bersisa 1.
-        # Pasangan ini disebut invers modulo, dan kita tuliskan dengan nama inverse:
-        # (value x inverse) mod modulus = 1.
-
-        # Contoh, P = 7, p = 23, dan hasil e2^r mod p = 5:
-        # -> Enkripsi menghasilkan C2 = 7 x 5 mod 23 = 12.
-        # -> Invers dari 5 modulo 23 adalah 14, karena 5 x 14 mod 23 = 70 mod 23 = 1.
-        # -> Mengalikan C2 dengan 14 menghasilkan 12 x 14 mod 23 = 168 mod 23 = 7.
-        # Pesan 7 diperoleh kembali karena pasangan pengali 5 dan 14 bersisa 1:
-        # (7 x 5 x 14) mod 23 = (7 x 1) mod 23 = 7.
-
-        # Pada metode ini, value diisi dengan hasil C1^d mod p dan modulus diisi dengan p.
-        # Metode mencari invers dari value. Pada contoh di atas, masukannya 5 dan 23, sedangkan hasilnya 14.
-        # Hasil perhitungan invers itulah yang digunakan sebagai inverse dalam rumus:
-        # (C2 x inverse) mod p = (P x e2^r x inverse) mod p
-        #                     = (P x 1) mod p
-        #                     = P.
-
-        # Jadi, kita perlu mencari pengali yang memenuhi (value x inverse) mod modulus = 1.
-        # Extended Euclidean Algorithm membantu mencarinya dengan menghitung faktor persekutuan terbesar (FPB), disebut gcd,
-        # beserta dua bilangan bulat x dan y yang memenuhi:
-        # (value)x + (modulus)y = gcd(value, modulus).
-
-        # Jika gcd = 1, persamaannya menjadi (value)x + (modulus)y = 1.
-        # Dengan value = 5 dan modulus = 23, persamaannya menjadi 5x + 23y = 1, di mana nilai x dan y dicari menggunakan XGCD.
-        # Contoh, untuk value = 5 dan modulus = 23, XGCD menghasilkan x = -9 dan y = 2:
-        # -> 5(-9) + 23(2) = 1.
-        # -> -45 + 46 = 1.
-        # Di sini x bernilai negatif agar penjumlahan kedua hasil perkalian menghasilkan 1.
-        # Karena 46 habis dibagi 23, persamaan tersebut juga menunjukkan (-45) mod 23 = 1.
-        # Jadi, -9 memenuhi syarat sebagai invers dari 5 modulo 23.
-
-        # 1. Memastikan modulus lebih besar dari 1.
-        if modulus <= 1:
-            raise ValueError(f"[ModularArithmetic.modularInverse.INVALID_MODULUS] Modulus harus lebih besar dari 1. (Nilai diterima: {modulus})")
-
-        # 2. Mengambil sisa pembagian value agar berada dalam interval 0 <= value < modulus.
-        value %= modulus
-
-        # 3. Mencari FPB beserta x dan y. Urutan hasilnya adalah {gcd, x, y}.
-        result = ModularArithmetic.extendedEuclidianAlgorithmXGCD(value, modulus)
-
-        # 4. Jika FPB bukan 1, maka invers tidak ada karena value dan modulus memiliki faktor bersama selain 1.
-        if result[0] != 1:
-            raise ArithmeticError("[ModularArithmetic.modularInverse.NO_INVERSE] Bilangan dan modulus harus relatif prima.")
-
-        # 5. Mengambil x dari result[1], kemudian memilih nilai invers dalam interval 0 <= inverse < modulus.
-        # Pada contoh tadi, x = -9. Dengan modulus 23, nilai dalam interval tersebut adalah -9 + 23 = 14.
-        # Penambahan 23 tidak mengubah sisa perkaliannya dalam modulo 23:
-        # 5(-9) mod 23 = 1, dan 5 x 14 mod 23 = 1.
-        # Karena itu, metode mengembalikan 14 sebagai invers dari 5 modulo 23.
-        return result[1] % modulus
-
-    @staticmethod
     def extendedEuclidianAlgorithmXGCD(a: int, b: int) -> list[int]:
         # Mencari FPB dari a dan b, serta dua bilangan bulat x dan y yang memenuhi ax + by = gcd(a, b).
 
@@ -264,39 +194,39 @@ class ModularArithmetic:
             raise ValueError("[ModularArithmetic.extendedEuclidianAlgorithmXGCD.INVALID_INPUT] Bilangan a dan b harus non-negatif.")
 
         # 2. Menyimpan dua angka yang sedang diperiksa.
-        # previousX dan previousY adalah pengali untuk a dan b pada previousRemainder.
-        # x dan y adalah pengali untuk a dan b pada remainder.
+        # dividendX dan dividendY adalah pengali untuk a dan b pada dividend.
+        # divisorX dan divisorY adalah pengali untuk a dan b pada divisor.
         # Nilai awalnya mengikuti a = a(1) + b(0), serta b = a(0) + b(1).
-        previousRemainder = a
-        remainder = b
-        previousX = 1
-        x = 0
-        previousY = 0
-        y = 1
+        dividend = a
+        divisor = b
+        dividendX = 1
+        divisorX = 0
+        dividendY = 0
+        divisorY = 1
 
         # 3. Mengulangi perhitungan sampai sisanya 0.
-        while remainder != 0:
-            # Menentukan berapa kali remainder dapat dikurangkan dari previousRemainder tanpa menjadi negatif.
+        while divisor != 0:
+            # Menentukan berapa kali divisor dapat dikurangkan dari dividend tanpa menjadi negatif.
             # Contoh, 23 dapat dikurangi 5 sebanyak 4 kali, sehingga quotient = 4.
-            quotient = previousRemainder // remainder
+            quotient = dividend // divisor
 
             # Menghitung sisanya. Pada contoh tersebut: 23 - 4 x 5 = 3.
-            nextRemainder = previousRemainder - quotient * remainder
+            remainder = dividend - quotient * divisor
 
             # Mengikuti pengurangan yang sama untuk kedua pengali, seperti pada contoh sisa 3, 2, dan 1 di atas.
             # Pengali milik angka pertama dikurangi quotient kali pengali milik angka kedua.
-            # nextX adalah pengali untuk a pada sisa baru, sedangkan nextY adalah pengali untuk b.
-            nextX = previousX - quotient * x
-            nextY = previousY - quotient * y
+            # remainderX adalah pengali untuk a pada sisa baru, sedangkan remainderY adalah pengali untuk b.
+            remainderX = dividendX - quotient * divisorX
+            remainderY = dividendY - quotient * divisorY
 
             # Pada langkah berikutnya, gunakan pembagi sebagai angka pertama dan sisa baru sebagai angka kedua.
             # Pengali masing-masing dipindahkan bersama angka yang diwakilinya.
-            previousRemainder = remainder
-            remainder = nextRemainder
-            previousX = x
-            x = nextX
-            previousY = y
-            y = nextY
+            dividend = divisor
+            divisor = remainder
+            dividendX = divisorX
+            divisorX = remainderX
+            dividendY = divisorY
+            divisorY = remainderY
 
-        # 4. previousRemainder adalah FPB. Dua pengalinya disertakan dalam urutan {gcd, x, y}.
-        return [previousRemainder, previousX, previousY]
+        # 4. dividend adalah FPB. Dua pengalinya disertakan dalam urutan {gcd, x, y}.
+        return [dividend, dividendX, dividendY]
