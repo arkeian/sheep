@@ -221,11 +221,11 @@ public class ModularArithmetic {
 
     public static BigInteger[] extendedEuclidianAlgorithmXGCD(BigInteger a, BigInteger b) {
         // Mencari FPB dari a dan b, serta dua bilangan bulat x dan y yang memenuhi ax + by = gcd(a, b).
-
+    
         // Algoritma Euclid menggunakan sifat gcd(a, b) = gcd(b, a mod b).
         // Caranya adalah dengan mengambil sisa pembagian a dengan b, kemudian b di modulus dengan sisa tersebut.
         // Hal ini diulangi sampai sisanya 0, dengan pembagi pada langkah terakhir adalah FPBnya.
-
+    
         // Contoh, a = 5 dan b = 23:
         // -> 5 mod 23 = 5,
         // -> 23 mod 5 = 3,
@@ -233,27 +233,27 @@ public class ModularArithmetic {
         // -> 3 mod 2 = 1,
         // -> 2 mod 1 = 0.
         // Pembagi terakhir adalah 1, sehingga gcd(5, 23) = 1.
-
+    
         // Kita juga perlu mengetahui x dan y pada persamaan 5x + 23y = 1.
         // Untuk itu, setiap angka pada perhitungan tadi ditulis dengan pengali untuk 5 dan pengali untuk 23.
         // Mulai dari kedua angka awal:
         // -> 5 = 5(1) + 23(0). Pengali untuk 5 adalah 1, dan pengali untuk 23 adalah 0.
         // -> 23 = 5(0) + 23(1). Pengali untuk 5 adalah 0, dan pengali untuk 23 adalah 1.
-
+    
         // Penulisan 5(-4) di bawah berarti 5 dikalikan -4.
-
+    
         // Dari 23 mod 5 = 3, kita memperoleh:
         // 3 = 23 - 4 x 5
         //   = 5(-4) + 23(1).
         // Jadi, pengali untuk 5 adalah -4, sedangkan pengali untuk 23 adalah 1.
-
+    
         // Berikutnya, sisa 2 diperoleh dari 5 - 3.
         // Gantikan 5 dengan 5(1) + 23(0), serta 3 dengan 5(-4) + 23(1):
         // 2 = [5(1) + 23(0)] - [5(-4) + 23(1)].
         // Pengali untuk 5 dikurangi pengali untuk 5, begitu pula pengali untuk 23:
         // 2 = 5(1 - (-4)) + 23(0 - 1)
         //   = 5(5) + 23(-1).
-
+    
         // Terakhir, sisa 1 diperoleh dari 3 - 2.
         // Gantikan 3 dan 2 dengan hasil yang menggunakan 5 dan 23 di atas:
         // 1 = [5(-4) + 23(1)] - [5(5) + 23(-1)]
@@ -261,49 +261,49 @@ public class ModularArithmetic {
         //   = 5(-9) + 23(2).
         // Karena 1 adalah FPB, persamaan ini sudah memenuhi 5x + 23y = 1.
         // Dengan demikian, x = -9 dan y = 2.
-
+    
         // 1. Memastikan kedua bilangan tidak negatif.
         if (a.signum() < 0 || b.signum() < 0) {
             throw new IllegalArgumentException("[ModularArithmetic.extendedEuclidianAlgorithmXGCD.INVALID_INPUT] Bilangan a dan b harus non-negatif.");
         }
-
+    
         // 2. Menyimpan dua angka yang sedang diperiksa.
-        // previousX dan previousY adalah pengali untuk a dan b pada previousRemainder.
-        // x dan y adalah pengali untuk a dan b pada remainder.
+        // dividendX dan dividendY adalah pengali untuk a dan b pada dividend.
+        // divisorX dan divisorY adalah pengali untuk a dan b pada divisor.
         // Nilai awalnya mengikuti a = a(1) + b(0), serta b = a(0) + b(1).
-        BigInteger previousRemainder = a;
-        BigInteger remainder = b;
-        BigInteger previousX = BigInteger.ONE;
-        BigInteger x = BigInteger.ZERO;
-        BigInteger previousY = BigInteger.ZERO;
-        BigInteger y = BigInteger.ONE;
-
+        BigInteger dividend = a;
+        BigInteger divisor = b;
+        BigInteger dividendX = BigInteger.ONE;
+        BigInteger divisorX = BigInteger.ZERO;
+        BigInteger dividendY = BigInteger.ZERO;
+        BigInteger divisorY = BigInteger.ONE;
+    
         // 3. Mengulangi perhitungan sampai sisanya 0.
-        while (remainder.signum() != 0) {
-            // Menentukan berapa kali remainder dapat dikurangkan dari previousRemainder tanpa menjadi negatif.
+        while (divisor.signum() != 0) {
+            // Menentukan berapa kali divisor dapat dikurangkan dari dividend tanpa menjadi negatif.
             // Contoh, 23 dapat dikurangi 5 sebanyak 4 kali, sehingga quotient = 4.
-            BigInteger quotient = previousRemainder.divide(remainder);
-
+            BigInteger quotient = dividend.divide(divisor);
+    
             // Menghitung sisanya. Pada contoh tersebut: 23 - 4 x 5 = 3.
-            BigInteger nextRemainder = previousRemainder.subtract(quotient.multiply(remainder));
-
+            BigInteger remainder = dividend.subtract(quotient.multiply(divisor));
+    
             // Mengikuti pengurangan yang sama untuk kedua pengali, seperti pada contoh sisa 3, 2, dan 1 di atas.
             // Pengali milik angka pertama dikurangi quotient kali pengali milik angka kedua.
-            // nextX adalah pengali untuk a pada sisa baru, sedangkan nextY adalah pengali untuk b.
-            BigInteger nextX = previousX.subtract(quotient.multiply(x));
-            BigInteger nextY = previousY.subtract(quotient.multiply(y));
-
+            // remainderX adalah pengali untuk a pada sisa baru, sedangkan remainderY adalah pengali untuk b.
+            BigInteger remainderX = dividendX.subtract(quotient.multiply(divisorX));
+            BigInteger remainderY = dividendY.subtract(quotient.multiply(divisorY));
+    
             // Pada langkah berikutnya, gunakan pembagi sebagai angka pertama dan sisa baru sebagai angka kedua.
             // Pengali masing-masing dipindahkan bersama angka yang diwakilinya.
-            previousRemainder = remainder;
-            remainder = nextRemainder;
-            previousX = x;
-            x = nextX;
-            previousY = y;
-            y = nextY;
+            dividend = divisor;
+            divisor = remainder;
+            dividendX = divisorX;
+            divisorX = remainderX;
+            dividendY = divisorY;
+            divisorY = remainderY;
         }
-
-        // 4. previousRemainder adalah FPB. Dua pengalinya disertakan dalam urutan {gcd, x, y}.
-        return new BigInteger[]{previousRemainder, previousX, previousY};
+    
+        // 4. dividend adalah FPB. Dua pengalinya disertakan dalam urutan {gcd, x, y}.
+        return new BigInteger[]{dividend, dividendX, dividendY};
     }
 }
